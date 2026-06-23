@@ -1,1 +1,1 @@
-# BlazorApp2
+This project is a C# Windows Forms application designed to manage student information. It utilizes data binding techniques to connect student data with UI controls and display records in a table for easy management.
