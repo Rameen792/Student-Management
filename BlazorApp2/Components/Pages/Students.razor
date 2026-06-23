@@ -1,0 +1,214 @@
+﻿@page "/students"
+@rendermode InteractiveServer
+
+<h3>Student Management</h3>
+
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">
+        @errorMessage
+    </div>
+}
+
+<div class="mb-2">
+    <label>Name</label>
+    <input class="form-control"
+           @bind="newStudent.Name" />
+</div>
+
+<div class="mb-2">
+    <label>Email</label>
+    <input class="form-control"
+           @bind="newStudent.Email" />
+</div>
+
+<div class="mb-2">
+    <label>Age</label>
+    <input class="form-control"
+           type="number"
+           @bind="newStudent.Age" />
+</div>
+
+<button class="btn btn-primary"
+        @onclick="AddStudent">
+    Add Student
+</button>
+
+<hr />
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Age</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        @foreach (var student in students)
+        {
+            <tr>
+
+                @if (student.IsEditing)
+                {
+                    <td>
+                        <input class="form-control"
+                               @bind="student.Name" />
+                    </td>
+
+                    <td>
+                        <input class="form-control"
+                               @bind="student.Email" />
+                    </td>
+
+                    <td>
+                        <input class="form-control"
+                               type="number"
+                               @bind="student.Age" />
+                    </td>
+
+                    <td>
+                        <button class="btn btn-success me-2"
+                                @onclick="() => SaveStudent(student)">
+                            Save
+                        </button>
+
+                        <button class="btn btn-secondary"
+                                @onclick="() => CancelEdit(student)">
+                            Cancel
+                        </button>
+                    </td>
+                }
+                else
+                {
+                    <td>@student.Name</td>
+                    <td>@student.Email</td>
+                    <td>@student.Age</td>
+
+                    <td>
+                        <button class="btn btn-warning me-2"
+                                @onclick="() => EditStudent(student)">
+                            Edit
+                        </button>
+
+                        <button class="btn btn-danger"
+                                @onclick="() => DeleteStudent(student)">
+                            Delete
+                        </button>
+                    </td>
+                }
+
+            </tr>
+        }
+
+    </tbody>
+</table>
+
+@code {
+
+    string errorMessage = "";
+
+    Student newStudent = new();
+
+    List<Student> students = new();
+
+    public class Student
+    {
+        public string Name { get; set; } = "";
+
+        public string Email { get; set; } = "";
+
+        public int Age { get; set; }
+
+        public bool IsEditing { get; set; } = false;
+    }
+
+    void AddStudent()
+    {
+        errorMessage = "";
+
+        if (string.IsNullOrWhiteSpace(newStudent.Name))
+        {
+            errorMessage = "Name is required.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(newStudent.Email))
+        {
+            errorMessage = "Email is required.";
+            return;
+        }
+
+        if (!newStudent.Email.Contains("@"))
+        {
+            errorMessage = "Email must contain @";
+            return;
+        }
+
+        if (newStudent.Age <= 0)
+        {
+            errorMessage = "Age must be greater than 0.";
+            return;
+        }
+
+        students.Add(new Student
+        {
+            Name = newStudent.Name,
+            Email = newStudent.Email,
+            Age = newStudent.Age
+        });
+
+        newStudent = new Student();
+    }
+
+    void EditStudent(Student student)
+    {
+        errorMessage = "";
+        student.IsEditing = true;
+    }
+
+    void SaveStudent(Student student)
+    {
+        if (string.IsNullOrWhiteSpace(student.Name))
+        {
+            errorMessage = "Name cannot be empty.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(student.Email))
+        {
+            errorMessage = "Email cannot be empty.";
+            return;
+        }
+
+        if (!student.Email.Contains("@"))
+        {
+            errorMessage = "Email must contain @";
+            return;
+        }
+
+        if (student.Age <= 0)
+        {
+            errorMessage = "Age must be greater than 0.";
+            return;
+        }
+
+        errorMessage = "";
+        student.IsEditing = false;
+    }
+
+    void CancelEdit(Student student)
+    {
+        student.IsEditing = false;
+        errorMessage = "";
+    }
+
+    void DeleteStudent(Student student)
+    {
+        students.Remove(student);
+    }
+}
